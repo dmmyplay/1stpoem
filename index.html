@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Confession</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --desk: #1c1710;
+    --desk-vignette: #0d0a06;
+    --paper: #e6d9b8;
+    --paper-edge: #cdbb8e;
+    --paper-shadow: #a4895a;
+    --ink: #3a2c1a;
+    --ink-soft: #5c4a30;
+    --stain: #8a6a3c;
+    --candle: #e8b46a;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0;
+    padding:0;
+    min-height:100vh;
+  }
+
+  body{
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(232,180,106,0.10), transparent 60%),
+      radial-gradient(ellipse at 50% 50%, var(--desk) 0%, var(--desk-vignette) 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 6vh 5vw;
+    font-family: 'EB Garamond', serif;
+  }
+
+  /* subtle desk texture */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:0.05;
+    background-image:
+      repeating-linear-gradient(90deg, #fff 0px, transparent 1px, transparent 3px),
+      repeating-linear-gradient(0deg, #fff 0px, transparent 1px, transparent 3px);
+    mix-blend-mode: overlay;
+  }
+
+  .paper-wrap{
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .paper{
+    position: relative;
+    background:
+      radial-gradient(ellipse at 20% 15%, rgba(138,106,60,0.35), transparent 40%),
+      radial-gradient(ellipse at 85% 80%, rgba(138,106,60,0.30), transparent 45%),
+      radial-gradient(ellipse at 60% 40%, rgba(138,106,60,0.12), transparent 55%),
+      linear-gradient(135deg, var(--paper) 0%, var(--paper-edge) 100%);
+    padding: clamp(2.2rem, 6vw, 4rem) clamp(1.8rem, 7vw, 3.5rem);
+    box-shadow:
+      0 2px 0 rgba(255,255,255,0.15) inset,
+      0 40px 70px -20px rgba(0,0,0,0.75),
+      0 10px 25px -8px rgba(0,0,0,0.6);
+    filter: url(#roughPaper);
+  }
+
+  /* soft vertical fold crease */
+  .paper::after{
+    content:"";
+    position:absolute;
+    top:4%;
+    bottom:4%;
+    left:50%;
+    width:1px;
+    background: linear-gradient(180deg, transparent, rgba(58,44,26,0.18) 15%, rgba(58,44,26,0.22) 50%, rgba(58,44,26,0.18) 85%, transparent);
+    box-shadow: 1px 0 3px rgba(255,255,255,0.25);
+    pointer-events:none;
+  }
+
+  /* scattered ink stains */
+  .paper::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 12% 88%, rgba(90,60,25,0.16) 0%, transparent 6%),
+      radial-gradient(circle at 90% 10%, rgba(90,60,25,0.12) 0%, transparent 5%),
+      radial-gradient(circle at 78% 92%, rgba(90,60,25,0.10) 0%, transparent 4%);
+    pointer-events:none;
+  }
+
+  .eyebrow{
+    text-align:center;
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    opacity: 0.75;
+    margin: 0 0 1.6rem;
+  }
+
+  .title{
+    text-align:center;
+    font-family:'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: clamp(1.6rem, 4.5vw, 2.3rem);
+    color: var(--ink);
+    margin: 0 0 2.2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .poem{
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.15rem, 3.2vw, 1.4rem);
+    line-height: 1.9;
+    color: var(--ink);
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  .poem .stanza{
+    margin: 0 0 1.6rem;
+  }
+  .poem .stanza:last-child{
+    margin-bottom: 0;
+  }
+
+  .signoff{
+    margin-top: 2.6rem;
+    text-align:center;
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    opacity: 0.85;
+  }
+
+  /* BGM toggle — uncomment with the audio block below */
+  .bgm-toggle{
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgba(230,217,184,0.25);
+    border-radius: 50%;
+    background: rgba(28,23,16,0.75);
+    color: var(--paper);
+    font-size: 1.1rem;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s, transform 0.2s;
+    z-index: 10;
+  }
+  .bgm-toggle:hover{
+    background: rgba(58,44,26,0.9);
+    transform: scale(1.05);
+  }
+  .bgm-toggle.playing .bgm-icon{
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%, 100%{ opacity: 1; }
+    50%{ opacity: 0.5; }
+  }
+
+  @media (max-width: 420px){
+    .paper::after{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference){
+    .paper-wrap{
+      animation: settle 0.9s ease-out;
+    }
+  }
+  @keyframes settle{
+    from{ opacity:0; transform: translateY(14px) scale(0.985); }
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Drop your audio file in this folder as music.mp3 (or change src below) -->
+<audio id="bgm" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+<button id="bgm-toggle" class="bgm-toggle" aria-label="Toggle music" title="Play music">
+  <span class="bgm-icon">♪</span>
+</button>
+
+<svg width="0" height="0" style="position:absolute">
+  <filter id="roughPaper">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="3" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="6"/>
+  </filter>
+</svg>
+
+<div>
+  <div class="paper-wrap">
+    <div class="paper">
+      <p class="eyebrow">First Confession</p>
+      <h1 class="title">Angel</h1>
+
+      <div class="poem">
+        <p class="stanza">before you, my life was quiet and pale,<br>
+        a little too empty, a little too gray,<br>
+        just ordinary days passing one by one,<br>
+        until you came and taught my heart to stay.</p>
+
+        <p class="stanza">you taught me what love could feel like,<br>
+        what it means to miss someone from afar,<br>
+        to care, to feel jealous, to wonder,<br>
+        to hold someone close, even through the distance.</p>
+
+        <p class="stanza">you awakened parts of me i never knew existed,<br>
+        feelings i thought were never meant for me.<br>
+        you brought color into my ordinary life,<br>
+        and filled a space i never knew was empty.</p>
+
+        <p class="stanza">my angel,<br>
+        you have such a gentle soul,<br>
+        yet the world has given you more pain than you deserve.<br>
+        i wish i could take some of that weight from you,<br>
+        and give you all the tenderness the world forgot to give.</p>
+
+        <p class="stanza">so wherever you are tonight,<br>
+        i hope you're safe without me by your side.<br>
+        please take care of yourself, my love.<br>
+        eat well, rest gently, stay healthy—<br>
+        there is someone far away who worries for you.</p>
+
+        <p class="stanza">and perhaps one day,<br>
+        these miles will finally become nothing,<br>
+        and i won't have to miss you through a screen.<br>
+        i'll reach for your hand,<br>
+        look into your eyes,<br>
+        and thank the heavens for bringing my angel to me.</p>
+
+        <p class="stanza">until then,<br>
+        i'll keep loving you from here,<br>
+        counting the days until distance<br>
+        finally lets me be beside you.</p>
+      </div>
+
+      <p class="signoff">— always, from far away</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const bgm = document.getElementById('bgm');
+  const toggle = document.getElementById('bgm-toggle');
+  let playing = false;
+
+  toggle.addEventListener('click', async () => {
+    if (playing) {
+      bgm.pause();
+      toggle.classList.remove('playing');
+      toggle.title = 'Play music';
+      playing = false;
+      return;
+    }
+    try {
+      await bgm.play();
+      toggle.classList.add('playing');
+      toggle.title = 'Pause music';
+      playing = true;
+    } catch {
+      toggle.title = 'Could not play — check that music.mp3 exists';
+    }
+  });
+</script>
+
+</body>
+</html>

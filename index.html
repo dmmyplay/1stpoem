@@ -177,6 +177,37 @@
     50%{ opacity: 0.5; }
   }
 
+  .letter-gate{
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(232,180,106,0.10), transparent 60%),
+      radial-gradient(ellipse at 50% 50%, var(--desk) 0%, var(--desk-vignette) 100%);
+    cursor: pointer;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  .letter-gate.hidden{
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .letter-gate p{
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 3.5vw, 1.35rem);
+    color: rgba(230,217,184,0.7);
+    letter-spacing: 0.12em;
+    animation: breathe 2.5s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%, 100%{ opacity: 0.55; }
+    50%{ opacity: 0.9; }
+  }
+
   @media (max-width: 420px){
     .paper::after{ display:none; }
   }
@@ -194,8 +225,12 @@
 </head>
 <body>
 
+<div id="letter-gate" class="letter-gate" aria-label="Open letter">
+  <p>tap to open</p>
+</div>
+
 <!-- Drop your audio file in this folder as music.mp3 (or change src below) -->
-<audio id="bgm" loop preload="auto">
+<audio id="bgm" loop preload="auto" autoplay>
   <source src="clairedelune.mp3" type="audio/mpeg">
 </audio>
 <button id="bgm-toggle" class="bgm-toggle" aria-label="Toggle music" title="Play music">
@@ -264,24 +299,55 @@
 <script>
   const bgm = document.getElementById('bgm');
   const toggle = document.getElementById('bgm-toggle');
+  const gate = document.getElementById('letter-gate');
   let playing = false;
+  let opened = false;
 
-  toggle.addEventListener('click', async () => {
-    if (playing) {
-      bgm.pause();
-      toggle.classList.remove('playing');
-      toggle.title = 'Play music';
-      playing = false;
-      return;
-    }
+  function setPlaying(on) {
+    playing = on;
+    toggle.classList.toggle('playing', on);
+    toggle.title = on ? 'Pause music' : 'Play music';
+  }
+
+  function openLetter() {
+    if (opened) return;
+    opened = true;
+    gate.classList.add('hidden');
+  }
+
+  async function startBgm() {
+    if (playing) return true;
     try {
       await bgm.play();
-      toggle.classList.add('playing');
-      toggle.title = 'Pause music';
-      playing = true;
+      setPlaying(true);
+      openLetter();
+      return true;
     } catch {
-      toggle.title = 'Could not play — check that clairedelune.mp3 exists';
+      return false;
     }
+  }
+
+  function stopBgm() {
+    bgm.pause();
+    setPlaying(false);
+  }
+
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (playing) stopBgm();
+    else startBgm();
+  });
+
+  gate.addEventListener('click', () => startBgm());
+
+  // Try autoplay on load — works on some desktop browsers
+  startBgm().then((ok) => {
+    if (ok) openLetter();
+  });
+
+  // Fallback: any tap/key starts music if autoplay was blocked
+  ['click', 'touchstart', 'keydown'].forEach((evt) => {
+    document.addEventListener(evt, () => startBgm(), { once: true, passive: true });
   });
 </script>
 
